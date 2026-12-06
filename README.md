@@ -12,6 +12,10 @@ You run `/team` in a Claude Code tab in Herdr and give it a GitHub issue, a Jira
 | `team-implementer` | Makes the changes in its own git worktree and commits them | opus | Yes |
 | `team-code-reviewer` | Reviews the diff for correctness, security, tests and style | opus | No |
 | `team-tester` | Runs the tests and exercises the real app against the acceptance criteria | sonnet | No |
+| `team-security-reviewer` | Reviews for vulnerabilities against OWASP Top 10, API Security Top 10, ASVS, CWE Top 25, and data-protection standards | opus | No |
+| `team-performance-tester` | Measures Core Web Vitals and backend performance (API latency, database queries, messaging) against a baseline | sonnet | No |
+
+The lead always picks a core pipeline for the kind of task (e.g. implementer → tester + code reviewer). It adds the security reviewer and performance tester only when the task or the code it touches calls for them: for example auth, untrusted input or new dependencies for security; slowness, queries, rendering or queues for performance. The plan you approve says why each specialist was or wasn't included. The routing rules are in `claude/skills/team/SKILL.md`.
 
 ## Requirements
 
@@ -39,7 +43,7 @@ Because they are symlinks, `git pull` updates everything. Existing files with th
 1. In Herdr, open a tab in your project's repo and start `claude`.
 2. Run `/team`, optionally with the task: `/team owner/repo#123`, `/team ABC-123`, or `/team add rate limiting to the login endpoint`.
 3. Without arguments, it asks where the context is (GitHub issue, Jira ticket, inline instructions; pick any combination).
-4. Approve the plan. The agents open in their own tabs, named `<slug>-arch`, `<slug>-impl`, `<slug>-review` and `<slug>-test`.
+4. Approve the plan. The agents open in their own tabs, named `<slug>-<role>`: `arch`, `impl`, `review`, `test`, `sec` or `perf`.
 5. When it's done, choose: push and open a PR, keep the branch, or make more changes.
 
 Work happens on branch `team/<slug>` in a worktree at `<repo>/.team/<slug>/worktree`. Reports go to `<repo>/.team/<slug>/reports/`. `.team/` is added to `.git/info/exclude`, so it's never committed.
@@ -49,7 +53,7 @@ Work happens on branch `team/<slug>` in a worktree at `<repo>/.team/<slug>/workt
 - **Models and permissions**: edit the `command:` line in a template (a plain string, e.g. `claude --model sonnet`).
 - **Role behaviour**: edit the template body.
 - **Which roles run for which kind of task**: edit the routing table in `claude/skills/team/SKILL.md`.
-- **New roles**: add `herdr-templates/team-<role>.md`, rerun `install.sh`, and add the role to the routing table.
+- **New roles**: add `herdr-templates/team-<role>.md`, rerun `install.sh` (new files need linking; edits to existing ones don't), then add the role to the roles table and the routing rules in `SKILL.md`.
 
 ## Notes
 
